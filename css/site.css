@@ -252,3 +252,4 @@ footer.foot .small{max-width:1200px;margin:40px auto 0;padding-top:20px;border-t
   .emblem-art{padding:16px;border-radius:20px}
   .door{padding:24px}
 }
+.dev-ribbon{background:#e3ab4d;color:#1e3a36;text-align:center;font:600 13px/1 var(--sans);letter-spacing:.04em;padding:7px 12px}

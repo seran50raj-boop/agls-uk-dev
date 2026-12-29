@@ -1,5 +1,2 @@
 User-agent: *
-Disallow: /admin/
-Disallow: /faculty/
-Disallow: /dashboard/
-Sitemap: https://agls.uk/sitemap.xml
+Disallow: /

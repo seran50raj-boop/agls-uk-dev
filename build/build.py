@@ -4,7 +4,8 @@ Run:  python3 build/build.py   (from the repo root). Writes the .html files in p
 import os, re, html, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://agls.uk"
+SITE = "https://dev.agls.uk"  # development copy; the public agls.uk shows the holding page
+DEV = True
 YEAR = datetime.date.today().year
 e = html.escape
 
@@ -77,11 +78,13 @@ import hashlib
 def ver(rel):
     return hashlib.sha1(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:8]
 
+DEV_RIBBON = '<div class="dev-ribbon">Development preview · not yet public</div>\n' if DEV else ""
+
 def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False):
     full = "AGLS · Advanced Geriatric Life Support" if path == "/index.html" else f"{title} · AGLS"
     canon = SITE + ("/" if path == "/index.html" else path.replace("/index.html", "/"))
     js = "".join(f'<script type="module" src="/js/{s}.js?v={ver("js/" + s + ".js")}"></script>' for s in scripts)
-    robots = '<meta name="robots" content="noindex">' if noindex else ""
+    robots = '<meta name="robots" content="noindex, nofollow">' if (noindex or DEV) else ""
     doc = f'''<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -90,7 +93,7 @@ def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False):
 <title>{e(full)}</title>
 <meta name="description" content="{e(desc)}">{robots}
 <link rel="canonical" href="{canon}">
-<link rel="icon" href="/assets/art/agls-icon-64.png" type="image/png"><link rel="apple-touch-icon" href="/assets/art/agls-icon-180.png"><meta property="og:image" content="https://agls.uk/assets/art/agls-logo-960.png">
+<link rel="icon" href="/assets/art/agls-icon-64.png" type="image/png"><link rel="apple-touch-icon" href="/assets/art/agls-icon-180.png"><meta property="og:image" content="{SITE}/assets/art/agls-logo-960.png">
 <meta name="theme-color" content="#ffffff">
 <meta property="og:title" content="{e(full)}"><meta property="og:description" content="{e(desc)}"><meta property="og:url" content="{canon}"><meta property="og:type" content="website">
 <link rel="preload" href="/assets/fonts/fraunces-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -98,7 +101,7 @@ def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False):
 <link rel="stylesheet" href="/css/site.css?v={ver("css/site.css")}">
 </head>
 <body>
-{header(cur or path)}
+{DEV_RIBBON}{header(cur or path)}
 <main id="main">
 {body}
 </main>
@@ -532,8 +535,11 @@ def build():
     urls = "".join(f"<url><loc>{SITE}{'/' if p == '/index.html' else p.replace('/index.html', '/')}</loc><lastmod>{today}</lastmod></url>" for p, ni in PAGES if not ni and p not in ("/person.html", "/article.html"))
     urls += f"<url><loc>{SITE}/learn/</loc><lastmod>{today}</lastmod></url>"
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
-    open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nDisallow: /admin/\nDisallow: /faculty/\nDisallow: /dashboard/\nSitemap: {SITE}/sitemap.xml\n")
-    open(os.path.join(ROOT, "CNAME"), "w").write("agls.uk\n")
+    if DEV:
+        open(os.path.join(ROOT, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
+    else:
+        open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nDisallow: /admin/\nDisallow: /faculty/\nDisallow: /dashboard/\nSitemap: {SITE}/sitemap.xml\n")
+    open(os.path.join(ROOT, "CNAME"), "w").write(SITE.split("//")[1] + "\n")
     open(os.path.join(ROOT, ".nojekyll"), "w").write("")
     print(len(PAGES), "pages")
 
