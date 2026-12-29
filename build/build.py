@@ -6,6 +6,8 @@ import os, re, html, datetime
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SITE = "https://dev.agls.uk"  # development copy; the public agls.uk shows the holding page
 DEV = True
+LEARN = "https://learn.agls.uk"  # the online course lives on its own address
+LROOT = os.path.join(os.path.dirname(ROOT), "agls-learn")  # local copy of the agls-learn repository
 YEAR = datetime.date.today().year
 e = html.escape
 
@@ -80,9 +82,10 @@ def ver(rel):
 
 DEV_RIBBON = '<div class="dev-ribbon">Development preview · not yet public</div>\n' if DEV else ""
 
-def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False):
-    full = "AGLS · Advanced Geriatric Life Support" if path == "/index.html" else f"{title} · AGLS"
-    canon = SITE + ("/" if path == "/index.html" else path.replace("/index.html", "/"))
+def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False, site="main"):
+    full = "AGLS · Advanced Geriatric Life Support" if (path == "/index.html" and site == "main") else f"{title} · AGLS"
+    base = SITE if site == "main" else LEARN
+    canon = base + ("/" if path == "/index.html" else path.replace("/index.html", "/"))
     js = "".join(f'<script type="module" src="/js/{s}.js?v={ver("js/" + s + ".js")}"></script>' for s in scripts)
     robots = '<meta name="robots" content="noindex, nofollow">' if (noindex or DEV) else ""
     doc = f'''<!DOCTYPE html>
@@ -110,10 +113,19 @@ def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False):
 </body>
 </html>
 '''
-    out = os.path.join(ROOT, path.lstrip("/"))
+    if site == "main":
+        doc = doc.replace('href="/learn/course.html"', f'href="{LEARN}/course.html"').replace('href="/learn/"', f'href="{LEARN}/"')
+        out = os.path.join(ROOT, path.lstrip("/"))
+        PAGES.append((path, noindex))
+    else:
+        # on learn.agls.uk: course links stay local, everything else points back to the main site
+        doc = doc.replace('href="/learn/course.html"', 'href="/course.html"').replace('href="/learn/"', 'href="/"')
+        doc = doc.replace(' data-signin', '')
+        doc = re.sub(r'href="/(?!assets/|css/|js/|course\.html|verify\.html|"|\?)', f'href="{SITE}/', doc)
+        doc = doc.replace('<a class="logo" href="/"', f'<a class="logo" href="{SITE}/"')
+        out = os.path.join(LROOT, path.lstrip("/"))
     os.makedirs(os.path.dirname(out), exist_ok=True)
     open(out, "w").write(doc)
-    PAGES.append((path, noindex))
 
 PAGES = []
 
@@ -203,7 +215,7 @@ def build():
 </div></section>
 
 <section class="band quote-band"><div class="in emblem">
-  <figure class="emblem-art"><img src="/assets/art/agls-logo-480.png" srcset="/assets/art/agls-logo-480.png 1x, /assets/art/agls-logo-960.png 2x" alt="The AGLS emblem: a banyan tree whose trunk forms the letter L" width="480" height="282" loading="lazy"></figure>
+  <figure class="emblem-art"><img src="/assets/art/agls-logo-480.png" srcset="/assets/art/agls-logo-480.png 1x, /assets/art/agls-logo-960.png 2x" alt="The AGLS emblem: a banyan tree whose trunk forms the letter L" width="480" height="282" loading="lazy"><figcaption><span>A</span>dvanced <span>G</span>eriatric <span>L</span>ife <span>S</span>upport</figcaption></figure>
   <div class="emblem-text">
     <p class="eyebrow">Our emblem</p>
     <h2>The banyan tree</h2>
@@ -246,7 +258,7 @@ def build():
 </div></section>''', cur="/")
 
     # Course intro
-    page("/learn/index.html", "The AGLS online course", "AGLS online course: seven lessons on the emergency care of older people, a bedside case, three practice patients and a certificate.", phead("Older patients. Hidden emergencies.", "The AGLS online course, for doctors, nurses and paramedics in emergency and acute care.", cls="deep") + '''
+    page("/index.html", "The AGLS online course", "AGLS online course: seven lessons on the emergency care of older people, a bedside case, three practice patients and a certificate.", phead("Older patients. Hidden emergencies.", "The AGLS online course, for doctors, nurses and paramedics in emergency and acute care.", cls="deep") + '''
 <section class="band"><div class="in split wide">
   <div><h2>What it covers</h2><p class="lede">Seven short lessons. Already know one? Pass a three-question check and skip it.</p>
     <div class="cta" style="margin-top:26px"><a class="btn arrow" href="/learn/course.html" data-start>Start the course</a></div>
@@ -273,7 +285,7 @@ def build():
 <section class="band"><div class="in split" style="align-items:center">
   <div class="person" style="padding:28px"><div class="mono big" aria-hidden="true" style="width:120px;height:120px;font-size:40px">VR</div><div><p class="eyebrow" style="margin:0 0 6px">Course author and director</p><h3 style="font-size:26px">Dr Varsha Reddy Jayar</h3><p>Specialty Doctor in Geriatric Medicine, Royal Lancaster Infirmary. MD Geriatric Medicine, ACMDC, AFIH, FAM; Palliative Care and Music Therapy; Bioethics and Health Law.</p></div></div>
   <div><p class="notice">Free to use. You can't fail: the certificate needs you to finish, not to score. It is not accredited CPD and does not replace your local protocols.</p></div>
-</div></section>''', cur="/learn/")
+</div></section>''', cur="/learn/", site="learn")
 
     # About
     page("/about.html", "About AGLS", "What AGLS is: an international platform for clinical excellence, education, research and advocacy in geriatric medicine.",
@@ -426,12 +438,18 @@ def build():
   <div><h2>Collaborate with us</h2><p class="lede">Institutions, societies and educators interested in working together, hosting a course or building a partnership.</p></div>
   {enquiry_form("institution", "Start a conversation", "Thank you. The AGLS team will reply by email.", fields="org", message_label="What would you like to do together?")}
 </div></section>''')
-    page("/verify.html", "Verify a certificate", "Check that an AGLS certificate is genuine by entering its certificate number.",
+    VERIFY = ("/verify.html", "Verify a certificate", "Check that an AGLS certificate is genuine by entering its certificate number.",
     phead("Verify a certificate", "Enter the certificate number printed on an AGLS certificate.") + '''
 <section class="band"><div class="in narrow">
   <form id="verify" class="f formcard" novalidate><label>Certificate number<input id="code" name="code" placeholder="AGL-XXXX-XXXX" autocapitalize="characters" required></label>
   <button class="btn" type="submit" style="justify-self:start">Check</button><p id="verify-out" class="msg" role="status" hidden></p></form>
 </div></section>''')
+    page(*VERIFY)
+    page(*VERIFY, site="learn")
+    # old course address on the main site now forwards to learn.agls.uk
+    os.makedirs(os.path.join(ROOT, "learn"), exist_ok=True)
+    open(os.path.join(ROOT, "learn", "index.html"), "w").write(f'<!DOCTYPE html><meta charset="utf-8"><title>AGLS online course</title><meta name="robots" content="noindex"><link rel="canonical" href="{LEARN}/"><meta http-equiv="refresh" content="0; url={LEARN}/"><p><a href="{LEARN}/">The AGLS online course has moved to learn.agls.uk</a></p>')
+    open(os.path.join(ROOT, "learn", "course.html"), "w").write(f'<!DOCTYPE html><meta charset="utf-8"><title>AGLS online course</title><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0; url={LEARN}/course.html"><p><a href="{LEARN}/course.html">The AGLS online course has moved to learn.agls.uk</a></p>')
 
     # Legal
     page("/privacy.html", "Privacy and cookies", "How AGLS collects, uses and protects personal information, and how this website uses cookies and local storage.",
@@ -533,7 +551,6 @@ def build():
     # sitemap.xml, robots, CNAME
     today = datetime.date.today().isoformat()
     urls = "".join(f"<url><loc>{SITE}{'/' if p == '/index.html' else p.replace('/index.html', '/')}</loc><lastmod>{today}</lastmod></url>" for p, ni in PAGES if not ni and p not in ("/person.html", "/article.html"))
-    urls += f"<url><loc>{SITE}/learn/</loc><lastmod>{today}</lastmod></url>"
     open(os.path.join(ROOT, "sitemap.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n')
     if DEV:
         open(os.path.join(ROOT, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n")
@@ -541,7 +558,18 @@ def build():
         open(os.path.join(ROOT, "robots.txt"), "w").write(f"User-agent: *\nDisallow: /admin/\nDisallow: /faculty/\nDisallow: /dashboard/\nSitemap: {SITE}/sitemap.xml\n")
     open(os.path.join(ROOT, "CNAME"), "w").write(SITE.split("//")[1] + "\n")
     open(os.path.join(ROOT, ".nojekyll"), "w").write("")
-    print(len(PAGES), "pages")
+    import shutil
+    for d in ("css", "js", "assets/art", "assets/fonts"):
+        os.makedirs(os.path.join(LROOT, d), exist_ok=True)
+    for f in ("css/site.css", "js/site.js", "js/auth.js"):
+        shutil.copy(os.path.join(ROOT, f), os.path.join(LROOT, f))
+    for d in ("assets/art", "assets/fonts"):
+        for f in os.listdir(os.path.join(ROOT, d)):
+            shutil.copy(os.path.join(ROOT, d, f), os.path.join(LROOT, d, f))
+    open(os.path.join(LROOT, "CNAME"), "w").write(LEARN.split("//")[1] + "\n")
+    open(os.path.join(LROOT, ".nojekyll"), "w").write("")
+    open(os.path.join(LROOT, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n" if DEV else f"User-agent: *\nAllow: /\n")
+    print(len(PAGES), "pages, plus learn.agls.uk")
 
 if __name__ == "__main__":
     build()

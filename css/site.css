@@ -253,3 +253,6 @@ footer.foot .small{max-width:1200px;margin:40px auto 0;padding-top:20px;border-t
   .door{padding:24px}
 }
 .dev-ribbon{background:#e3ab4d;color:#1e3a36;text-align:center;font:600 13px/1 var(--sans);letter-spacing:.04em;padding:7px 12px}
+
+.emblem-art figcaption{margin-top:14px;text-align:center;font-family:var(--serif);font-size:clamp(17px,1.9vw,22px);color:var(--ink);letter-spacing:.01em}
+.emblem-art figcaption span{color:var(--accent);font-weight:650}
