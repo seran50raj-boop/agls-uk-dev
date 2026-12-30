@@ -36,7 +36,7 @@ export function fmt(text) {
     return `<p>${lines.map(inline).join("<br>")}</p>`;
   }).join("");
 }
-const safeUrl = u => /^https:\/\//.test(u || "") ? u : "";
+const safeUrl = u => /^(https:\/\/|\/(?!\/))/.test(u || "") ? u : "";
 const initials = n => String(n || "").replace(/^Dr\.?\s+/i, "").split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 const avatar = (p, big) => `<div class="mono${big ? " big" : ""}" aria-hidden="true">${safeUrl(p.photo_url) ? `<img src="${esc(p.photo_url)}" alt="">` : esc(initials(p.name))}</div>`;
 
