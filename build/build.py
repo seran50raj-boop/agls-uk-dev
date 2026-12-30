@@ -47,7 +47,7 @@ def chips(items):
 
 # ---------- shared parts ----------
 NAV = [
-    ("About", [("About AGLS", "/about.html"), ("Our legacy and four pillars", "/legacy.html"), ("Leadership and contributors", "/leadership.html")]),
+    ("About", [("About AGLS", "/about.html"), ("Our legacy and four pillars", "/legacy.html"), ("Leadership and subject experts", "/leadership.html")]),
     ("Clinical", [("Clinical geriatric medicine", "/clinical.html"), ("Specialist geriatric disciplines", "/specialist.html")]),
     ("Learn", [("The AGLS online course", "/learn/"), ("Education and training", "/education.html"), ("Research and innovation", "/research.html")]),
     ("Older people", [("Older people and families", "/families.html"), ("Advocacy and healthy ageing", "/advocacy.html")]),
@@ -150,6 +150,18 @@ def pillars(tone=""):
     return '<div class="pillars">' + "".join(f'<article class="pillar"><span style="color:var(--sun)">{ICON(i)}</span><h3>{t}</h3>{f"<q>{q}</q>" if q else ""}<p>{p}</p></article>' for i, t, q, p in data) + "</div>"
 PILLARS = pillars()
 
+I_MIRROR = '<circle cx="24" cy="18" r="10"/><path d="M24 28v12M18 40h12"/><path d="M20 16c1-2 3-3 4-3"/>'
+I_TALK = '<path d="M8 12h22v14H18l-6 5v-5H8z"/><path d="M34 18h6v13h-4v4l-5-4h-9v-3"/>'
+I_CARE = '<path d="M24 38s-12-7-12-16a6.5 6.5 0 0 1 12-3.5A6.5 6.5 0 0 1 36 22c0 9-12 16-12 16z"/><path d="M6 30c3 0 5 2 7 4M42 30c-3 0-5 2-7 4"/>'
+COMING = f'''<div class="coming">
+  <div class="center" style="margin-bottom:30px"><p class="eyebrow">Coming soon</p><h2>Further courses and workshops</h2><p class="lead" style="margin:10px auto 0;max-width:40em">New AGLS courses and workshops are in preparation. Join AGLS to hear when they open.</p></div>
+  <div class="grid g3">
+    <div class="soon"><span class="ic">{ICON(I_MIRROR)}</span><span class="pill">Coming soon</span><h3>Imposter syndrome</h3><p>Recognising self-doubt in clinical work, and building confidence that rests on real competence.</p></div>
+    <div class="soon"><span class="ic">{ICON(I_TALK)}</span><span class="pill">Coming soon</span><h3>Communication skills with older people</h3><p>Hearing, memory and time: practical ways to listen, explain and share decisions with older patients and families.</p></div>
+    <div class="soon"><span class="ic">{ICON(I_CARE)}</span><span class="pill">Coming soon</span><h3>Wellbeing of caregivers</h3><p>Supporting the families, carers and staff who look after older people, so that they are cared for too.</p></div>
+  </div>
+  <p class="center" style="margin-top:28px"><a class="btn line" href="/join.html">Join AGLS for updates</a></p>
+</div>'''
 COURSE_CARD = '''<div class="feature">
   <div class="pic"><img src="/assets/art/pulse.svg" alt="" loading="lazy" style="object-position:50% 50%"></div>
   <div class="txt"><span class="tag">Open now · online</span>
@@ -163,7 +175,7 @@ COURSE_CARD = '''<div class="feature">
 DEDICATION = '''<div class="memorials">
 <article class="memorial"><img src="/assets/people/vinayak-male.jpg" alt="Portrait of Dr Vinayak Dhondiba Male" width="900" height="1204" loading="lazy">
 <h3>Dr Vinayak Dhondiba Male</h3><div class="role">Former Director, Government of Maharashtra Health Services, Maharashtra</div>
-<p>Dr Vinayak Dhondiba Male was a dedicated medical professional who served in Maharashtra's public health system until his passing in February 2018.</p>
+<p>Dr Vinayak Dhondiba Male was a dedicated medical professional who served in Maharashtra's public health system until 2007. He passed away in February 2018.</p>
 <p>Registered with the Maharashtra Medical Council, he contributed to state healthcare administration and medical service. He was respected among colleagues and communities for his commitment to public welfare, clinical care and the advancement of public healthcare.</p>
 <p>His legacy represents the values of service, humanity, generosity and responsibility towards society.</p></article>
 <article class="memorial"><img src="/assets/people/sameer-kadam.jpg" alt="Portrait of Dr Sameer Sudhir Kadam" width="900" height="1204" loading="lazy">
@@ -204,6 +216,12 @@ def enquiry_form(kind, button, thanks, fields="basic", message_label="Message", 
 def build():
     # Home: short, picture-led
     page("/index.html", "Home", "AGLS (Advanced Geriatric Life Support) is an international platform for geriatric medicine, education, research and advocacy for older people.", f'''
+<section class="band dedic dedic-first center"><div class="in" style="max-width:900px">
+  <p class="eyebrow">In honour of those who served</p>
+  <h2 class="dedic-h">AGLS is dedicated to their memory</h2>
+  <div class="names"><div><img src="/assets/people/vinayak-male.jpg" alt="Portrait of Dr Vinayak Dhondiba Male" width="900" height="1204">Dr Vinayak Dhondiba Male<small>Former Director, Maharashtra Health Services</small></div><div><img src="/assets/people/sameer-kadam.jpg" alt="Portrait of Dr Sameer Sudhir Kadam" width="900" height="1204">Dr Sameer Sudhir Kadam<small>Cardiothoracic and Vascular Surgeon, MGM Institute of Health Sciences</small></div></div>
+  <a class="btn line" href="/legacy.html">Read the dedication</a>
+</div></section>
 <section class="hero band"><div class="in">
   <div>
     <p class="eyebrow">Advanced Geriatric Life Support</p>
@@ -235,6 +253,7 @@ def build():
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="in">{COURSE_CARD}</div></section>
+<section class="band home-soon"><div class="in">{COMING}</div></section>
 
 <section class="band alt"><div class="in">
   <div class="center" style="margin-bottom:40px"><h2>Our four pillars</h2></div>
@@ -242,20 +261,15 @@ def build():
 </div></section>
 
 <section class="band home-leaders"><div class="in">
-  <div class="center" style="margin-bottom:36px"><p class="eyebrow">Who leads AGLS</p><h2>Principal leadership</h2></div>
-  <div class="grid g3" data-people="leadership"></div>
-  <p class="center" style="margin-top:30px"><a class="btn line" href="/leadership.html">Meet our leadership and contributors</a></p>
+  <div class="center" style="margin-bottom:36px"><p class="eyebrow">Who leads AGLS</p><h2>Leadership</h2></div>
+  <div class="grid g3"><div class="contents" data-people="directors"></div><div class="contents" data-people="technical"></div></div>
+  <p class="center" style="margin-top:30px"><a class="btn line" href="/leadership.html">Meet our leadership and subject experts</a></p>
 </div></section>
 
 <section class="band" data-section-if="events" hidden><div class="in">
   <h2>Coming up</h2><div class="grid g3" data-events data-limit="3" data-hide-empty></div>
 </div></section>
-
-<section class="band dedic center"><div class="in" style="max-width:900px">
-  <p class="eyebrow">In honour of those who served</p>
-  <div class="names"><div><img src="/assets/people/vinayak-male.jpg" alt="Portrait of Dr Vinayak Dhondiba Male" width="900" height="1204" loading="lazy">Dr Vinayak Dhondiba Male<small>Former Director, Maharashtra Health Services</small></div><div><img src="/assets/people/sameer-kadam.jpg" alt="Portrait of Dr Sameer Sudhir Kadam" width="900" height="1204" loading="lazy">Dr Sameer Sudhir Kadam<small>Cardiothoracic and Vascular Surgeon, MGM Institute of Health Sciences</small></div></div>
-  <a class="btn line" href="/legacy.html">Read the dedication</a>
-</div></section>''', cur="/")
+''', cur="/")
 
     # Course intro
     page("/index.html", "The AGLS online course", "AGLS online course: seven lessons on the emergency care of older people, a bedside case, three practice patients and a certificate.", phead("Older patients. Hidden emergencies.", "The AGLS online course, for doctors, nurses and paramedics in emergency and acute care.", cls="deep") + '''
@@ -307,7 +321,7 @@ def build():
    <article class="card"><h3>Education, not advice</h3><p>Educational information is kept distinct from individual medical advice. No patient-identifiable information is published without consent and approvals.</p></article>
    <article class="card"><h3>Honest claims</h3><p>AGLS makes no accreditation, registration, endorsement or institutional affiliation claims that have not been verified.</p></article>
   </div>
-  <p style="margin-top:26px"><a href="/legacy.html">Our legacy and four pillars</a> · <a href="/leadership.html">Leadership and contributors</a></p>
+  <p style="margin-top:26px"><a href="/legacy.html">Our legacy and four pillars</a> · <a href="/leadership.html">Leadership and subject experts</a></p>
 </div></section>''')
 
     # Legacy + pillars
@@ -323,15 +337,19 @@ def build():
   <p class="lede" style="margin-bottom:30px">These four principles, drawn from the philosophy shared during the Ethiopia panel discussion, form the ethical and cultural foundation of AGLS.</p>{PILLARS}</div></section>''')
 
     # Leadership
-    page("/leadership.html", "Leadership and contributors", "The leadership, contributors and collaborators of AGLS.",
-    phead("Leadership and contributors", "Clinicians, academics and educators bringing their experience to the care of older people.") + '''
-<section class="band"><div class="in">
-  <h2>Principal leadership</h2><div class="grid g2" data-people="leadership"></div>
-  <h2 style="margin-top:48px">Contributors and collaborators</h2><div class="grid g2" data-people="contributor"></div>
-  <h2 style="margin-top:48px">Faculty</h2><div class="grid g2" data-people="faculty" data-empty="Faculty profiles will appear here."></div>
-  <p class="note" style="margin-top:30px">Profiles, photographs, biographies and role descriptions are published once approved by the people concerned.</p>
+    page("/leadership.html", "Leadership and subject experts", "The course directors, technical director and subject experts of AGLS.",
+    phead("Leadership and subject experts", "Clinicians, academics and educators bringing their experience to the care of older people.") + '''
+<section class="band"><div class="in people-sections">
+  <h2>Course Directors</h2><div class="grid g2" data-people="directors"></div>
+  <h2>Technical Director</h2><div class="grid g2" data-people="technical"></div>
+  <h2>Simulation subject experts</h2><div class="grid g2" data-people="simulation"></div>
+  <h2>Geriatric Medicine experts</h2><div class="grid g2" data-people="geriatric"></div>
+  <h2>Emergency Medicine experts</h2><div class="grid g2" data-people="emergency"></div>
+  <h2>Ethics in the Elderly</h2><div class="grid g2" data-people="ethics"></div>
+  <h2>Technical contributors</h2><div class="grid g2" data-people="techcontrib"></div>
+  <p class="note" style="margin-top:36px">Profiles, photographs and biographies are published once approved by the people concerned.</p>
 </div></section>''')
-    page("/person.html", "Profile", "AGLS leadership and contributor profile.", '<div id="person"><section class="phead band"><div class="in"><h1>Profile</h1></div></section><section class="band"><div class="in"><p class="empty">Loading…</p></div></section></div>', cur="/leadership.html")
+    page("/person.html", "Profile", "AGLS leadership and subject expert profile.", '<div id="person"><section class="phead band"><div class="in"><h1>Profile</h1></div></section><section class="band"><div class="in"><p class="empty">Loading…</p></div></section></div>', cur="/leadership.html")
 
     # Clinical + specialist
     page("/clinical.html", "Clinical geriatric medicine", "Foundations of geriatric medicine and the geriatric syndromes, with clinically reviewed articles.",
@@ -364,6 +382,7 @@ def build():
   <div><h2>The AGLS online course</h2><p class="lede">Our first course is live: an interactive, case-based introduction to the emergency care of older people.</p>
   <p>It is free for learners approved by AGLS faculty. Sign in with your email and a one-time code; progress is saved so you can carry on from any device.</p></div>
   {COURSE_CARD}
+  <div style="margin-top:56px">{COMING}</div>
 </div></section>
 <section class="band alt"><div class="in split">
   <div><h2>Who it is for</h2>{chips(["Medical students", "Foundation and junior doctors", "Specialty trainees", "Consultants and SAS doctors", "Nurses and allied health professionals", "Care-home and community healthcare professionals", "Educators, researchers and caregivers"])}</div>

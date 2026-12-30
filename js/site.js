@@ -132,7 +132,11 @@ const peopleBoxes = $$("[data-people]"), personBox = $("#person");
 if (peopleBoxes.length || personBox) {
   const { data: people } = await sb.from("agls_people").select("*").eq("published", true).order("sort");
   peopleBoxes.forEach(box => {
-    const list = (people || []).filter(p => p.grp === box.dataset.people);
+    const key = box.dataset.people;
+    const inPlace = (people || []).filter(p => p.places && p.places[key] != null).sort((a, b) => a.places[key] - b.places[key]);
+    const list = inPlace.length ? inPlace : (people || []).filter(p => p.grp === key);
+    const h = box.previousElementSibling;
+    if (h && h.tagName === "H2") h.hidden = !list.length && !box.dataset.empty;
     if (!list.length) { box.innerHTML = box.dataset.empty ? `<p class="empty">${esc(box.dataset.empty)}</p>` : ""; return; }
     box.innerHTML = box.dataset.style === "chips"
       ? list.map(p => `<a href="/person.html?p=${encodeURIComponent(p.slug)}">${esc(p.name)}</a>`).join("")
@@ -140,11 +144,11 @@ if (peopleBoxes.length || personBox) {
   });
   if (personBox) {
     const p = (people || []).find(x => x.slug === qs.get("p"));
-    if (!p) personBox.innerHTML = `<section class="phead band"><div class="in"><h1>Profile not found</h1></div></section><section class="band"><div class="in"><a class="btn teal" href="/leadership.html">Leadership and contributors</a></div></section>`;
+    if (!p) personBox.innerHTML = `<section class="phead band"><div class="in"><h1>Profile not found</h1></div></section><section class="band"><div class="in"><a class="btn teal" href="/leadership.html">Leadership and subject experts</a></div></section>`;
     else {
       document.title = `${p.name} · AGLS`;
       const sec = (h, t) => t ? `<h2>${h}</h2>${fmt(t)}` : "";
-      personBox.innerHTML = `<section class="phead band"><div class="in" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">${avatar(p, true)}<div><p class="crumb"><a href="/leadership.html">Leadership and contributors</a></p><h1 style="margin:0">${esc(p.name)}</h1>${p.title ? `<p style="margin-top:8px">${esc(p.title)}</p>` : ""}${p.qualifications ? `<p class="meta">${esc(p.qualifications)}</p>` : ""}</div></div></section>
+      personBox.innerHTML = `<section class="phead band"><div class="in" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">${avatar(p, true)}<div><p class="crumb"><a href="/leadership.html">Leadership and subject experts</a></p><h1 style="margin:0">${esc(p.name)}</h1>${p.title ? `<p style="margin-top:8px">${esc(p.title)}</p>` : ""}${p.qualifications ? `<p class="meta">${esc(p.qualifications)}</p>` : ""}</div></div></section>
         <section class="band"><div class="in prose">${p.bio || p.interests || p.publications || p.teaching ? sec("About", p.bio) + sec("Clinical and academic interests", p.interests) + sec("Research and publications", p.publications) + sec("Teaching and professional contributions", p.teaching) : `<p class="empty card">This profile will be published once it has been approved.</p>`}</div></section>`;
     }
   }

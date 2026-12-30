@@ -10,7 +10,8 @@ const slugify = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[\
 
 const SECTIONS = [["", "None"], ["clinical", "Clinical geriatric medicine"], ["specialist", "Specialist disciplines"], ["education", "Education"], ["research", "Research"], ["families", "Older people and families"], ["advocacy", "Advocacy"], ["news", "News"]];
 const POST_KINDS = [["news", "News"], ["article", "Article"], ["publication", "Publication"], ["resource", "Resource (file or link)"], ["topic", "Topic page text"]];
-const GROUPS = [["leadership", "Principal leadership"], ["contributor", "Contributor or collaborator"], ["faculty", "Faculty"], ["team", "Website and online learning"]];
+const PLACES = [["directors", "Course Directors"], ["technical", "Technical Director"], ["simulation", "Simulation subject experts"], ["geriatric", "Geriatric Medicine experts"], ["emergency", "Emergency Medicine experts"], ["ethics", "Ethics in the Elderly"], ["techcontrib", "Technical contributors"]];
+const GROUPS = [["leadership", "Leadership"], ["contributor", "Subject expert or contributor"], ["faculty", "Faculty"], ["team", "Technical team"]];
 const EV_KINDS = [["provider", "AGLS Provider course"], ["instructor", "AGLS Instructor course"], ["online", "Online course"], ["webinar", "Webinar"], ["grandround", "Grand round"], ["conference", "Conference"], ["workshop", "Workshop"], ["other", "Other event"]];
 const EV_STATUS = [["announced", "Announced"], ["open", "Places open"], ["full", "Full · waiting list"], ["closed", "Closed"]];
 const ENQ_STATUS = [["new", "New"], ["in progress", "In progress"], ["replied", "Replied"], ["closed", "Closed"]];
@@ -112,14 +113,18 @@ const VIEWS = {
     const F = [["name", "Name, as it should appear (e.g. Dr Asha Rao)"], ["slug", "Web address (leave blank to make one from the name)"], ["grp", "Group", "select", GROUPS],
       ["title", "Role or title"], ["qualifications", "Qualifications and designation"], ["photo_url", "Photograph", "photo"],
       ["bio", "Biography", "textarea", 6], ["interests", "Clinical and academic interests", "textarea", 3], ["publications", "Research and publications", "textarea", 4],
-      ["teaching", "Teaching and professional contributions", "textarea", 3], ["sort", "Order on the page (lower comes first)", "number"], ["published", "Published (visible on the website)", "check"]];
-    const save = id => async v => { v.slug = v.slug || slugify(v.name.replace(/^dr\.?\s+/i, "")); return (id ? await sb.from("agls_people").update(v).eq("id", id) : await sb.from("agls_people").insert(v)).error; };
+      ["teaching", "Teaching and professional contributions", "textarea", 3],
+      ...PLACES.map(([k, label]) => ["pl_" + k, `Position in “${label}” (1 = first; leave blank if not in this list)`, "number"]),
+      ["sort", "Order elsewhere on the site (lower comes first)", "number"], ["published", "Published (visible on the website)", "check"]];
+    const withPlaces = p => ({ ...p, ...Object.fromEntries(PLACES.map(([k]) => ["pl_" + k, (p.places || {})[k] ?? ""])) });
+    const save = id => async v => { v.slug = v.slug || slugify(v.name.replace(/^dr\.?\s+/i, ""));
+      v.places = {}; PLACES.forEach(([k]) => { const n = v["pl_" + k]; delete v["pl_" + k]; if (n != null) v.places[k] = n; }); return (id ? await sb.from("agls_people").update(v).eq("id", id) : await sb.from("agls_people").insert(v)).error; };
     panel.innerHTML = head("People", "Add a person") + `<p class="note">Publish a profile only after the person has approved its wording and photograph.</p>` +
       table(["Name", "Group", "Title", "Profile", "Status"], data.map(p => `<tr><td><a href="#" data-edit="${p.id}"><b>${esc(p.name)}</b></a></td><td>${esc((GROUPS.find(g => g[0] === p.grp) || [])[1] || p.grp)}</td>
         <td>${esc(p.title || "")}</td><td>${p.bio ? "Written" : "Not yet"}${p.photo_url ? " · photo" : ""}</td><td>${p.published ? `<span class="pill ok">Published</span>` : `<span class="pill">Hidden</span>`}</td></tr>`).join("") || none(5, "No people yet."));
     $("#new").onclick = () => edit({ title: "Add a person", fields: F, row: { grp: "contributor", sort: 100 }, onSave: save(null) });
     $$("[data-edit]").forEach(a => a.onclick = ev => { ev.preventDefault(); const p = data.find(x => String(x.id) === a.dataset.edit);
-      edit({ title: `Edit: ${p.name}`, fields: F, row: p, onSave: save(p.id), onDelete: () => sb.from("agls_people").delete().eq("id", p.id) }); });
+      edit({ title: `Edit: ${p.name}`, fields: F, row: withPlaces(p), onSave: save(p.id), onDelete: () => sb.from("agls_people").delete().eq("id", p.id) }); });
   },
   async events() {
     const { data, error } = await sb.from("agls_events").select("*").order("starts_on", { ascending: false, nullsFirst: true }); if (error) throw error;
