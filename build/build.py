@@ -49,7 +49,7 @@ def chips(items):
 NAV = [
     ("About", [("About AGLS", "/about.html"), ("Our legacy and four pillars", "/legacy.html"), ("Leadership and subject experts", "/leadership.html")]),
     ("Clinical", [("Clinical geriatric medicine", "/clinical.html"), ("Specialist geriatric disciplines", "/specialist.html")]),
-    ("Learn", [("The AGLS online course", "/learn/"), ("Education and training", "/education.html"), ("Research and innovation", "/research.html")]),
+    ("Learn", [("The AGLS online course", "/learn/"), ("Education and training", "/education.html"), ("Past workshops", "/workshops.html"), ("Research and innovation", "/research.html")]),
     ("Older people", [("Older people and families", "/families.html"), ("Advocacy and healthy ageing", "/advocacy.html")]),
     ("News", [("News, conferences and events", "/news.html"), ("Publications and resources", "/publications.html")]),
 ]
@@ -376,13 +376,58 @@ def build():
 </div></section>''', cur=shref)
 
     # Education
+    page("/workshops.html", "Past workshops", "AGLS workshops in geriatric emergencies, simulation and communication skills, including the GSICON 2024 workshop in Kochi.",
+    phead("Past workshops", "Face-to-face workshops in geriatric emergencies, simulation and communication skills.", cls="deep") + '''
+<section class="band"><div class="in">
+  <article class="ws">
+    <div class="ws-head"><p class="eyebrow">13 December 2024 · IMA House, Kochi</p>
+    <h2>GSICON 2024: Workshop on Geriatric Emergencies and Communication Skills</h2></div>
+    <div class="ws-body">
+      <div class="ws-text">
+        <p>As part of the 37th National Annual Conference of the Geriatric Society of India (GSICON 2024), a full-day workshop on Geriatric Emergencies was conducted on 13 December 2024 at IMA House, Kochi, under the leadership of Dr Handa, with Dr Sajesh Ashokan, Secretary, GSICON 2024.</p>
+        <p>The workshop was delivered by an expert faculty comprising Dr Pratibha Pereira, Dr Vimal Krishnan Surendran Pillai, Dr Ajith Venugopalan and Dr Varsha Reddy. The programme covered geriatric emergencies, clinical simulation, cardiovascular and respiratory emergencies, falls, neurological assessment, airway management and communication skills in geriatric care.</p>
+        <h3>Simulation and technology support</h3>
+        <p>Special acknowledgement to Laerdal for supporting the workshop with advanced simulation manikins and simulation software, enabling immersive, realistic and experiential learning.</p>
+        <p>Following the success of this workshop, communication skills emerged as a particularly valued component, receiving excellent participant feedback and inspiring the development of further dedicated educational initiatives.</p>
+        <h3>Acknowledgements</h3>
+        <p>Our sincere gratitude to Dr Handa, Dr Sajesh Ashokan and the entire GSICON organising team for their leadership and support. Special thanks to conference coordinators Dr Aswin Surjit and Ms Soumya TS for their valuable coordination and contribution towards making the workshop a success.</p>
+        <h3>Programme</h3>
+        <ul class="ws-prog">
+          <li><b>Opening</b> Introduction, pre-test, and an overview of the physiological changes of ageing in emergencies</li>
+          <li><b>Simulation</b> Prebrief, then cohorts on respiratory and cardiovascular, neurological and falls emergencies</li>
+          <li><b>Skills</b> Airway management in geriatric emergency medicine</li>
+          <li><b>Close</b> Summary, post-test and feedback</li>
+        </ul>
+      </div>
+      <a class="ws-poster" href="/assets/workshops/gsicon-2024-poster.jpg"><img src="/assets/workshops/gsicon-2024-poster.jpg" alt="GSICON 2024 Geriatric Emergencies workshop poster" width="1131" height="1600" loading="lazy"></a>
+    </div>
+    <div class="ws-gallery">
+      <figure><img src="/assets/workshops/gsicon-2024-faculty.jpg" alt="Faculty and delegates at the GSICON 2024 workshop" width="1280" height="960" loading="lazy"><figcaption>Faculty and delegates</figcaption></figure>
+      <figure><img src="/assets/workshops/gsicon-2024-communication.jpg" alt="Dr Varsha Reddy Jayar teaching communication with older people" width="1280" height="960" loading="lazy"><figcaption>Communication skills with older people</figcaption></figure>
+      <figure><img src="/assets/workshops/gsicon-2024-simulation.jpg" alt="A simulation scenario with a manikin and patient monitor" width="1600" height="1200" loading="lazy"><figcaption>Simulation scenario</figcaption></figure>
+    </div>
+  </article>
+
+  <article class="ws">
+    <div class="ws-head"><p class="eyebrow">Our first workshop</p><h2>The first AGLS geriatric emergencies workshop</h2></div>
+    <div class="ws-body one">
+      <div class="ws-text"><p>Where AGLS began: our first workshop in geriatric emergencies brought together faculty and delegates from geriatric, emergency and general medicine.</p><p class="note">A full write-up of this workshop is coming soon.</p></div>
+      <figure class="ws-one"><img src="/assets/workshops/workshop-1-group.jpg" alt="Faculty and delegates at the first AGLS workshop" width="1600" height="1200" loading="lazy"><figcaption>Faculty and delegates</figcaption></figure>
+    </div>
+  </article>
+</div></section>''')
     page("/education.html", "Education and training", "AGLS education across career stages: the AGLS online course, workshops, webinars, grand rounds, simulation and mentorship.",
     phead("Education and training", "Learning across career stages and professional groups.", cls="deep") + f'''
 <section class="band"><div class="in split">
   <div><h2>The AGLS online course</h2><p class="lede">Our first course is live: an interactive, case-based introduction to the emergency care of older people.</p>
   <p>It is free for learners approved by AGLS faculty. Sign in with your email and a one-time code; progress is saved so you can carry on from any device.</p></div>
   {COURSE_CARD}
-  <div style="margin-top:56px">{COMING}</div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="in">{COMING}</div></section>
+<section class="band alt"><div class="in split">
+  <div><h2>Past workshops</h2><p class="lede">AGLS grew out of face-to-face workshops in geriatric emergencies, simulation and communication.</p>
+  <p><a class="btn line" href="/workshops.html">See our past workshops</a></p></div>
+  <img class="ws-thumb" src="/assets/workshops/gsicon-2024-faculty.jpg" alt="Faculty and delegates at the GSICON 2024 geriatric emergencies workshop, Kochi" width="1280" height="960" loading="lazy">
 </div></section>
 <section class="band alt"><div class="in split">
   <div><h2>Who it is for</h2>{chips(["Medical students", "Foundation and junior doctors", "Specialty trainees", "Consultants and SAS doctors", "Nurses and allied health professionals", "Care-home and community healthcare professionals", "Educators, researchers and caregivers"])}</div>
