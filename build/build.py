@@ -8,7 +8,7 @@ PROD = os.environ.get("AGLS_PROD") == "1"  # AGLS_PROD=1 builds the public agls.
 SITE = "https://agls.uk" if PROD else "https://dev.agls.uk"
 DEV = not PROD
 LEARN = "https://learn.agls.uk"  # the online course lives on its own address
-LROOT = os.path.join(os.path.dirname(ROOT), "agls-learn")  # local copy of the agls-learn repository
+LROOT = os.path.join(os.path.dirname(ROOT), "agls-learn") if PROD else "/tmp/agls-learn-preview"  # the agls-learn repository is only written by the public build
 YEAR = datetime.date.today().year
 e = html.escape
 
