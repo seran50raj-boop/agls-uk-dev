@@ -88,7 +88,7 @@ def page(path, title, desc, body, cur=None, scripts=("site",), noindex=False, si
     base = SITE if site == "main" else LEARN
     canon = base + ("/" if path == "/index.html" else path.replace("/index.html", "/"))
     js = "".join(f'<script type="module" src="/js/{s}.js?v={ver("js/" + s + ".js")}"></script>' for s in scripts)
-    robots = '<meta name="robots" content="noindex, nofollow">' if (noindex or DEV) else ""
+    robots = '<meta name="robots" content="noindex, nofollow">' if (noindex or (DEV and site == "main")) else ""
     doc = f'''<!DOCTYPE html>
 <html lang="en-GB">
 <head>
@@ -633,7 +633,7 @@ def build():
             shutil.copy(os.path.join(ROOT, d, f), os.path.join(LROOT, d, f))
     open(os.path.join(LROOT, "CNAME"), "w").write(LEARN.split("//")[1] + "\n")
     open(os.path.join(LROOT, ".nojekyll"), "w").write("")
-    open(os.path.join(LROOT, "robots.txt"), "w").write("User-agent: *\nDisallow: /\n" if DEV else f"User-agent: *\nAllow: /\n")
+    open(os.path.join(LROOT, "robots.txt"), "w").write("User-agent: *\nAllow: /\n")
     print(len(PAGES), "pages, plus learn.agls.uk")
 
 if __name__ == "__main__":
