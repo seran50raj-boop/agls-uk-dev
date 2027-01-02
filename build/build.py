@@ -4,8 +4,9 @@ Run:  python3 build/build.py   (from the repo root). Writes the .html files in p
 import os, re, html, datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SITE = "https://dev.agls.uk"  # development copy; the public agls.uk shows the holding page
-DEV = True
+PROD = os.environ.get("AGLS_PROD") == "1"  # AGLS_PROD=1 builds the public agls.uk; otherwise the dev.agls.uk preview
+SITE = "https://agls.uk" if PROD else "https://dev.agls.uk"
+DEV = not PROD
 LEARN = "https://learn.agls.uk"  # the online course lives on its own address
 LROOT = os.path.join(os.path.dirname(ROOT), "agls-learn")  # local copy of the agls-learn repository
 YEAR = datetime.date.today().year
